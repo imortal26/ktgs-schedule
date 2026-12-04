@@ -1273,6 +1273,12 @@
   margin-top: 2px;
 }
 
+.bell-duration-note {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
 .bell-time {
   font-size: 14.5px;
   font-weight: 600;
@@ -1319,12 +1325,19 @@
   gap: 4px;
 }
 
+.segmented-control--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 .segment-btn {
   padding: 8px 10px;
   border-radius: var(--radius-pill);
   font-size: 13px;
   font-weight: 600;
   color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   transition:
     background 0.2s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.16s ease,

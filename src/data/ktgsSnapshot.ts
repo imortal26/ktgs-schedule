@@ -1,4 +1,4 @@
-import { getBellForPair } from '../config/bells';
+import { getBellForPair, KTGS_BELLS, KTGS_SHIFT_BELLS } from '../config/bells';
 import type {
   Group,
   Lesson,
@@ -850,6 +850,8 @@ export function buildDynamicKtgsSnapshot(referenceDateStr: string): ScheduleSnap
   for (let gIdx = 0; gIdx < KTGS_GROUPS.length; gIdx += 1) {
     const group = KTGS_GROUPS[gIdx];
     const baseTemplate = pickTemplateForDepartment(group.department);
+    const groupBells =
+      group.department === DEP_GENERAL ? KTGS_SHIFT_BELLS : KTGS_BELLS;
     const groupLessons: Lesson[] = [];
 
     // 2 weeks (14 days, Mon..Sat)
@@ -865,7 +867,7 @@ export function buildDynamicKtgsSnapshot(referenceDateStr: string): ScheduleSnap
           if (weekOffset === 1 && group.course >= 3 && weekday === 6 && i > 0) {
             continue;
           }
-          const bell = getBellForPair(tpl.pair);
+          const bell = getBellForPair(tpl.pair, groupBells);
           const roomNum = Number.parseInt(tpl.room, 10);
           const shiftedRoom =
             !Number.isNaN(roomNum) && gIdx % 3 === 1
@@ -1007,7 +1009,10 @@ export function buildDynamicKtgsSnapshot(referenceDateStr: string): ScheduleSnap
         match.room = sub.room;
       }
     } else {
-      const bell = getBellForPair(sub.pairNumber);
+      const subGroup = KTGS_GROUPS.find((g) => g.name === sub.groupName);
+      const groupBells =
+        subGroup?.department === DEP_GENERAL ? KTGS_SHIFT_BELLS : KTGS_BELLS;
+      const bell = getBellForPair(sub.pairNumber, groupBells);
       const dt = parseIsoDateLocal(sub.date);
       const wd = dt.getUTCDay() === 0 ? 7 : dt.getUTCDay();
       groupLessons.push({

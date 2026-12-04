@@ -139,18 +139,20 @@ export function normalizeEiosLesson(
 ): Lesson {
   const dateRaw = raw.дата || raw.датаНачала || '';
   const date = dateRaw.slice(0, 10);
+  const parsedPair = Number(raw.номерЗанятия);
   const pairNumber =
-    typeof raw.номерЗанятия === 'number' && raw.номерЗанятия > 0
-      ? raw.номерЗанятия
-      : 1;
+    Number.isInteger(parsedPair) && parsedPair > 0 ? parsedPair : 1;
   const bell = getBellForPair(pairNumber);
 
+  const isoStart = raw.датаНачала?.slice(11, 16);
+  const isoEnd = raw.датаОкончания?.slice(11, 16);
+
   const startTime = normalizeTimeValue(
-    raw.начало || raw.датаНачала?.slice(11, 16),
+    raw.начало?.trim() || (isoStart && isoStart !== '00:00' ? isoStart : undefined),
     bell?.startTime ?? '09:00',
   );
   const endTime = normalizeTimeValue(
-    raw.конец || raw.датаОкончания?.slice(11, 16),
+    raw.конец?.trim() || (isoEnd && isoEnd !== '00:00' ? isoEnd : undefined),
     bell?.endTime ?? '10:30',
   );
 

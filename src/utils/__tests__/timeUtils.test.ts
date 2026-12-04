@@ -197,4 +197,74 @@ describe('timeUtils', () => {
       expect(dayOff.nextStudyLesson?.date).toBe('2026-12-03');
     }
   });
+
+  it('detects a custom 30-min lunch break (e.g. group 113)', () => {
+    const group113Lessons: Lesson[] = [
+      {
+        ...SAMPLE_LESSONS[0],
+        id: '113-1',
+        pairNumber: 1,
+        startTime: '09:30',
+        endTime: '11:00',
+        groupName: '113',
+      },
+      {
+        ...SAMPLE_LESSONS[1],
+        id: '113-2',
+        pairNumber: 2,
+        startTime: '11:30',
+        endTime: '12:50',
+        groupName: '113',
+      },
+      {
+        ...SAMPLE_LESSONS[2],
+        id: '113-3',
+        pairNumber: 3,
+        startTime: '13:00',
+        endTime: '14:30',
+        groupName: '113',
+      },
+    ];
+
+    const lunchStatus = computeLiveStatus(
+      11 * 60 + 15,
+      '2026-12-03',
+      group113Lessons,
+      group113Lessons,
+      [
+        {
+          pairNumber: 1,
+          startTime: '09:30',
+          endTime: '11:00',
+          durationMinutes: 90,
+          breakAfterMinutes: 30,
+          breakLabel: 'Большая перемена (обед) • 30 мин',
+          isLunchBreak: true,
+        },
+        {
+          pairNumber: 2,
+          startTime: '11:30',
+          endTime: '12:50',
+          durationMinutes: 80,
+          breakAfterMinutes: 10,
+          breakLabel: 'Перемена 10 мин',
+          isLunchBreak: false,
+        },
+        {
+          pairNumber: 3,
+          startTime: '13:00',
+          endTime: '14:30',
+          durationMinutes: 90,
+        },
+      ],
+    );
+
+    expect(lunchStatus.kind).toBe('break');
+    if (lunchStatus.kind === 'break') {
+      expect(lunchStatus.isLunchBreak).toBe(true);
+      expect(lunchStatus.breakLabel).toBe('Большая перемена • Обед');
+      expect(lunchStatus.remainingMinutes).toBe(15);
+      expect(lunchStatus.nextLesson.pairNumber).toBe(2);
+    }
+  });
 });

@@ -9,6 +9,7 @@ import type {
   ScheduleSnapshot,
   SubstitutionItem,
 } from '../types/schedule';
+import { recordObservedGroupBells } from '../utils/bellUtils';
 import { addDays } from '../utils/timeUtils';
 import {
   EiosFetchError,
@@ -352,6 +353,7 @@ export async function loadWeekSchedule(
       cachedZameni &&
       isCacheFresh(cachedZameni.savedAt, SCHEDULE_CACHE_TTL_MS)
     ) {
+      recordObservedGroupBells(group.name, cachedSched.data);
       return {
         lessons: cachedSched.data,
         substitutions: cachedZameni.data,
@@ -386,6 +388,8 @@ export async function loadWeekSchedule(
         });
       }
 
+      recordObservedGroupBells(group.name, rawLessons);
+
       const weekLessons = rawLessons.filter(
         (lesson) =>
           lesson.date >= weekMondayStr && lesson.date <= weekSundayStr,
@@ -409,6 +413,7 @@ export async function loadWeekSchedule(
     }
 
     if (cachedSched) {
+      recordObservedGroupBells(group.name, cachedSched.data);
       return {
         lessons: cachedSched.data,
         substitutions: cachedZameni?.data ?? [],
@@ -430,11 +435,15 @@ export async function loadWeekSchedule(
       const foundKey = Object.keys(customOrStatic.lessonsByGroup).find(
         (k) => normalizeGroupKey(k) === groupKey,
       );
-      const snapLessons = foundKey
-        ? customOrStatic.lessonsByGroup[foundKey].filter(
-            (l) => l.date >= weekMondayStr && l.date <= weekSundayStr,
-          )
+      const allGroupSnapLessons = foundKey
+        ? customOrStatic.lessonsByGroup[foundKey]
         : [];
+      if (allGroupSnapLessons.length > 0) {
+        recordObservedGroupBells(group.name, allGroupSnapLessons);
+      }
+      const snapLessons = allGroupSnapLessons.filter(
+        (l) => l.date >= weekMondayStr && l.date <= weekSundayStr,
+      );
       return {
         lessons: mergeSubstitutionsIntoLessons(
           snapLessons,
@@ -477,11 +486,15 @@ export async function loadWeekSchedule(
     const foundKey = Object.keys(customOrStatic.lessonsByGroup).find(
       (k) => normalizeGroupKey(k) === groupKey,
     );
-    const snapLessons = foundKey
-      ? customOrStatic.lessonsByGroup[foundKey].filter(
-          (l) => l.date >= weekMondayStr && l.date <= weekSundayStr,
-        )
+    const allGroupSnapLessons = foundKey
+      ? customOrStatic.lessonsByGroup[foundKey]
       : [];
+    if (allGroupSnapLessons.length > 0) {
+      recordObservedGroupBells(group.name, allGroupSnapLessons);
+    }
+    const snapLessons = allGroupSnapLessons.filter(
+      (l) => l.date >= weekMondayStr && l.date <= weekSundayStr,
+    );
     return {
       lessons: mergeSubstitutionsIntoLessons(
         snapLessons,
@@ -518,8 +531,8 @@ export async function loadWeekSchedule(
 const FALLBACK_ANNOUNCEMENTS: Announcement[] = [
   {
     id: 'ktgs-bell-notice-fallback',
-    title: 'Актуальные звонки и обеденная перемена',
-    body: 'Начало 1-й пары в 09:00. После 2-й пары — большая перемена 40 минут (12:10–12:50).',
+    title: 'Индивидуальное расписание звонков',
+    body: 'Время пар и длительность обеденного перерыва рассчитываются автоматически для каждой группы по данным ЭИОС во вкладке «Звонки».',
     severity: 'info',
     publishedAt: '2026-12-01T08:00:00+03:00',
   },

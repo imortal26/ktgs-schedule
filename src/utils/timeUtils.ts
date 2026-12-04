@@ -303,15 +303,18 @@ export function computeLiveStatus(
       ? bells.find((b) => b.pairNumber === prevLesson.pairNumber)
       : undefined;
 
-    const isLunchBreak = Boolean(
-      prevBell?.isLunchBreak &&
-        prevLesson &&
-        nextLessonToday.pairNumber === prevLesson.pairNumber + 1,
+    const isConsecutivePair = Boolean(
+      prevLesson && nextLessonToday.pairNumber === prevLesson.pairNumber + 1,
     );
 
     const gapDuration = prevLesson
       ? nextStart - parseTimeToMinutes(prevLesson.endTime)
       : nextStart - nowMinutes;
+
+    const isLunchBreak = Boolean(
+      isConsecutivePair &&
+        (prevBell?.isLunchBreak || (gapDuration >= 20 && gapDuration < 60)),
+    );
 
     const breakLabel = isLunchBreak
       ? 'Большая перемена • Обед'

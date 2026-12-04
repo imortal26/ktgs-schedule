@@ -35,9 +35,24 @@ export interface BellSlot {
   pairNumber: number;
   startTime: string;
   endTime: string;
+  durationMinutes?: number;
   breakAfterMinutes?: number;
   breakLabel?: string;
   isLunchBreak?: boolean;
+}
+
+export type BellScheduleSource = 'group-live' | 'group-cache' | 'default';
+
+export interface ResolvedBellSchedule {
+  slots: BellSlot[];
+  todaySlots: BellSlot[];
+  hasTodayVariant: boolean;
+  source: BellScheduleSource;
+  groupName: string | null;
+  lunchSlots: BellSlot[];
+  todayLunchSlots: BellSlot[];
+  minPairMinutes: number;
+  maxPairMinutes: number;
 }
 
 export interface SubstitutionItem {

@@ -11,7 +11,6 @@ import { MiniBellsCard } from './components/MiniBellsCard';
 import { SourceSettingsSheet } from './components/SourceSettingsSheet';
 import { SubstitutionsView } from './components/SubstitutionsView';
 import { WeekStrip } from './components/WeekStrip';
-import { KTGS_BELLS } from './config/bells';
 import { KTGS_GROUPS } from './data/ktgsSnapshot';
 import { useClock } from './hooks/useClock';
 import { useTheme } from './hooks/useTheme';
@@ -38,6 +37,7 @@ import type {
   Lesson,
   SubstitutionItem,
 } from './types/schedule';
+import { resolveGroupBellSchedule } from './utils/bellUtils';
 import {
   addDays,
   computeLiveStatus,
@@ -281,6 +281,32 @@ export default function App() {
     [todayWeekLessons, collegeNow.dateStr],
   );
 
+  const bellSchedule = useMemo(
+    () =>
+      resolveGroupBellSchedule({
+        group: selectedGroup,
+        lessons:
+          weekMondayStr === currentStudyMonday
+            ? weekLessons
+            : [...todayWeekLessons, ...weekLessons],
+        todayLessons,
+        sourceOrigin: sourceStatus?.origin ?? null,
+      }),
+    [
+      selectedGroup,
+      weekMondayStr,
+      currentStudyMonday,
+      weekLessons,
+      todayWeekLessons,
+      todayLessons,
+      sourceStatus?.origin,
+    ],
+  );
+
+  const activeTodayBells = bellSchedule.hasTodayVariant
+    ? bellSchedule.todaySlots
+    : bellSchedule.slots;
+
   const liveStatus = useMemo(
     () =>
       computeLiveStatus(
@@ -288,9 +314,15 @@ export default function App() {
         collegeNow.dateStr,
         todayLessons,
         todayWeekLessons,
-        KTGS_BELLS,
+        activeTodayBells,
       ),
-    [collegeNow.minutes, collegeNow.dateStr, todayLessons, todayWeekLessons],
+    [
+      collegeNow.minutes,
+      collegeNow.dateStr,
+      todayLessons,
+      todayWeekLessons,
+      activeTodayBells,
+    ],
   );
 
   const groupSubstitutionsCount = useMemo(() => {
@@ -391,6 +423,8 @@ export default function App() {
                     <MiniBellsCard
                       nowMinutes={collegeNow.minutes}
                       weekday={collegeNow.weekday}
+                      selectedGroup={selectedGroup}
+                      bellSchedule={bellSchedule}
                       onOpenBells={() => setActiveTab('bells')}
                     />
 
@@ -430,6 +464,8 @@ export default function App() {
                   nowMinutes={collegeNow.minutes}
                   collegeTimeStr={collegeNow.timeStr}
                   weekday={collegeNow.weekday}
+                  selectedGroup={selectedGroup}
+                  bellSchedule={bellSchedule}
                 />
               )}
 
