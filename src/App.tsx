@@ -411,7 +411,7 @@ export default function App() {
               />
             </div>
           ) : (
-            <>
+            <div key={activeTab} className="tab-view-enter">
               {activeTab === 'schedule' && (
                 <div className="desktop-layout-grid">
                   <aside className="layout-rail">
@@ -476,7 +476,7 @@ export default function App() {
                   announcements={announcements}
                 />
               )}
-            </>
+            </div>
           )}
         </main>
 
