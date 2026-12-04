@@ -7,6 +7,7 @@ import { DaySchedule } from './components/DaySchedule';
 import { GroupPickerSheet } from './components/GroupPickerSheet';
 import { Header } from './components/Header';
 import { LiveStatusCard } from './components/LiveStatusCard';
+import { MiniBellsCard } from './components/MiniBellsCard';
 import { SourceSettingsSheet } from './components/SourceSettingsSheet';
 import { SubstitutionsView } from './components/SubstitutionsView';
 import { WeekStrip } from './components/WeekStrip';
@@ -327,9 +328,13 @@ export default function App() {
       <div className="app-shell">
         <Header
           selectedGroup={selectedGroup}
+          activeTab={activeTab}
+          groupSubstitutionsCount={groupSubstitutionsCount}
+          collegeTimeStr={collegeNow.timeStr}
           theme={theme}
           isTelegram={isTelegram}
           sourceStatus={sourceStatus}
+          onChangeTab={setActiveTab}
           onOpenGroupPicker={() => setGroupSheetOpen(true)}
           onToggleTheme={toggleTheme}
           onOpenSettings={() => setSettingsOpen(true)}
@@ -362,50 +367,62 @@ export default function App() {
               <div className="skeleton-card" />
             </div>
           ) : !selectedGroup ? (
-            <GroupPickerSheet
-              mode="welcome"
-              isOpen={true}
-              groups={groups}
-              selectedGroup={null}
-              recentGroupNames={recentGroups}
-              onSelectGroup={handleSelectGroup}
-              onClose={() => {}}
-            />
+            <div className="welcome-wrap">
+              <GroupPickerSheet
+                mode="welcome"
+                isOpen={true}
+                groups={groups}
+                selectedGroup={null}
+                recentGroupNames={recentGroups}
+                onSelectGroup={handleSelectGroup}
+                onClose={() => {}}
+              />
+            </div>
           ) : (
             <>
               {activeTab === 'schedule' && (
-                <>
-                  <AnnouncementsStrip
-                    announcements={announcements}
-                    activeGroupName={selectedGroup?.name}
-                  />
+                <div className="desktop-layout-grid">
+                  <aside className="layout-rail">
+                    <LiveStatusCard
+                      status={liveStatus}
+                      collegeTimeStr={collegeNow.timeStr}
+                    />
 
-                  <LiveStatusCard
-                    status={liveStatus}
-                    collegeTimeStr={collegeNow.timeStr}
-                  />
+                    <MiniBellsCard
+                      nowMinutes={collegeNow.minutes}
+                      weekday={collegeNow.weekday}
+                      onOpenBells={() => setActiveTab('bells')}
+                    />
 
-                  <WeekStrip
-                    weekMondayStr={weekMondayStr}
-                    weekDays={weekDays}
-                    selectedDateStr={selectedDateStr}
-                    isCurrentWeek={isCurrentWeek}
-                    weekLessons={weekLessons}
-                    onSelectDate={setSelectedDateStr}
-                    onPrevWeek={handlePrevWeek}
-                    onNextWeek={handleNextWeek}
-                    onGoToday={handleGoToday}
-                  />
+                    <AnnouncementsStrip
+                      announcements={announcements}
+                      activeGroupName={selectedGroup?.name}
+                    />
+                  </aside>
 
-                  <DaySchedule
-                    selectedDateStr={selectedDateStr}
-                    todayStr={collegeNow.dateStr}
-                    nowMinutes={collegeNow.minutes}
-                    lessons={selectedDayLessons}
-                    liveStatus={liveStatus}
-                    loading={scheduleLoading}
-                  />
-                </>
+                  <div className="layout-stage">
+                    <WeekStrip
+                      weekMondayStr={weekMondayStr}
+                      weekDays={weekDays}
+                      selectedDateStr={selectedDateStr}
+                      isCurrentWeek={isCurrentWeek}
+                      weekLessons={weekLessons}
+                      onSelectDate={setSelectedDateStr}
+                      onPrevWeek={handlePrevWeek}
+                      onNextWeek={handleNextWeek}
+                      onGoToday={handleGoToday}
+                    />
+
+                    <DaySchedule
+                      selectedDateStr={selectedDateStr}
+                      todayStr={collegeNow.dateStr}
+                      nowMinutes={collegeNow.minutes}
+                      lessons={selectedDayLessons}
+                      liveStatus={liveStatus}
+                      loading={scheduleLoading}
+                    />
+                  </div>
+                </div>
               )}
 
               {activeTab === 'bells' && (
