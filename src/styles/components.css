@@ -2,24 +2,33 @@
    Header & Desktop macOS Liquid Glass Toolbar
    ======================== */
 .app-header {
-  position: sticky;
+  position: fixed;
   top: 0;
-  z-index: 25;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  min-height: calc(var(--mobile-header-height) + var(--safe-top));
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 11px 14px;
+  padding: calc(11px + var(--safe-top))
+    max(14px, calc((100% - 600px) / 2 + 14px)) 11px;
   background: var(--glass-dock);
   backdrop-filter: var(--glass-blur-heavy);
   -webkit-backdrop-filter: var(--glass-blur-heavy);
   border-bottom: 1px solid var(--glass-border-subtle);
-  box-shadow: var(--glass-highlight);
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
 }
 
 @media (min-width: 960px) {
   .app-header {
+    position: sticky;
     top: 14px;
+    left: auto;
+    right: auto;
+    z-index: 25;
+    min-height: 0;
     padding: 10px 16px;
     border-radius: var(--radius-lg);
     border: 1px solid var(--glass-border);

@@ -10,7 +10,7 @@ html {
   color: var(--text-primary);
   font-family: var(--font-sans);
   line-height: 1.45;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -20,7 +20,7 @@ body {
   color: var(--text-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: hidden;
+  overflow-x: clip;
   position: relative;
 }
 
@@ -82,7 +82,7 @@ a:focus-visible {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-top: var(--safe-top);
+  padding-top: calc(var(--mobile-header-height) + var(--safe-top));
   padding-bottom: calc(96px + var(--safe-bottom));
   position: relative;
 }

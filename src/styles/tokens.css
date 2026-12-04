@@ -6,6 +6,7 @@
   /* Safe areas (Telegram Mini App & iOS Safari) */
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-header-height: 57px;
 
   /* Apple Liquid Glass Radii */
   --radius-sm: 12px;
