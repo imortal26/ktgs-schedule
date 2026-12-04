@@ -54,7 +54,9 @@ export function LessonCard({
               Замена
             </span>
           )}
-          <span className="pill-tag pill-tag--type">
+          <span
+            className={`pill-tag pill-tag--type pill-tag--type-${lesson.lessonType}`}
+          >
             {TYPE_LABELS[lesson.lessonType]}
           </span>
           {lesson.subgroup > 0 && (
